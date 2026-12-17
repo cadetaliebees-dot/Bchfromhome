@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BCH App — Download</title>
+    <style>
+        /* Reset & Base Typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background-color: #070b14;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 28px 16px 64px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fixed Twilight / Golden-Hour Makkah Canvas (#makkahCanvas) & Dark Contrast Scrim */
+        .makkah-bg-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 25%, #233552 0%, #0d1524 62%, #070b14 100%);
+        }
+
+        #makkahCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            opacity: 0.78;
+            filter: saturate(1.16) contrast(1.08);
+        }
+
+        .makkah-scrim-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(7, 11, 20, 0.74) 0%, rgba(7, 11, 20, 0.8) 52%, rgba(7, 11, 20, 0.9) 100%),
+                radial-gradient(circle at 50% 34%, rgba(246, 211, 101, 0.1) 0%, rgba(10, 193, 142, 0.05) 45%, rgba(7, 11, 20, 0.65) 100%);
+        }
+
+        /* Main Focused Card Matching 42778.jpg */
+        .download-card {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(13, 19, 32, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(246, 211, 101, 0.42);
+            border-radius: 22px;
+            padding: 24px 20px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68);
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-badges {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .badge-emerald {
+            display: inline-block;
+            background: rgba(10, 193, 142, 0.16);
+            border: 1px solid rgba(10, 193, 142, 0.48);
+            color: #5ef2c6;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 6px 13px;
+            border-radius: 999px;
+        }
+
+        .badge-gold {
+            display: inline-block;
+            background: rgba(246, 211, 101, 0.14);
+            border: 1px solid rgba(246, 211, 101, 0.42);
+            color: #fde68a;
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .hero-title {
+            font-size: 1.82rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1.18;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .hero-title span {
+            color: #10d49b;
+        }
+
+        .hero-copy {
+            font-size: 0.98rem;
+            color: #cbd5e1;
+            line-height: 1.58;
+            margin-bottom: 20px;
+        }
+
+        /* Three Stacked Info Boxes */
+        .specs-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-bottom: 20px;
+        }
+
+        .spec-box {
+            background: rgba(9, 14, 24, 0.96);
+            border: 1px solid #223047;
+            border-radius: 14px;
+            padding: 13px 14px;
+            text-align: center;
+        }
+
+        .spec-label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            margin-bottom: 4px;
+        }
+
+        .spec-value {
+            display: block;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        /* Prominent Green Primary CTA Button */
+        .download-btn {
+            width: 100%;
+            background: #10d49b;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 18px;
+            color: #06140f;
+            font-size: 1.04rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 10px 24px rgba(16, 212, 155, 0.26);
+            text-align: center;
+        }
+
+        .download-btn:hover {
+            background: #24e4ad;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(16, 212, 155, 0.34);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Inline Status / Feedback Bar */
+        .download-status {
+            display: none;
+            margin-top: 14px;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            line-height: 1.48;
+            text-align: center;
+        }
+
+        .download-status.show {
+            display: block;
+        }
+
+        .download-status.ready {
+            background: rgba(16, 212, 155, 0.14);
+            border: 1px solid rgba(16, 212, 155, 0.48);
+            color: #6ef7ce;
+        }
+
+        .download-status.pending-link {
+            background: rgba(246, 211, 101, 0.12);
+            border: 1px solid rgba(246, 211, 101, 0.45);
+            color: #fde68a;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fixed Twilight / Golden-Hour Makkah Canvas (#makkahCanvas) & Dark Contrast Scrim -->
+    <div class="makkah-bg-wrap" aria-hidden="true">
+        <canvas id="makkahCanvas"></canvas>
+    </div>
+    <div class="makkah-scrim-wrap" aria-hidden="true"></div>
+
+    <!-- Single Focused App Download Card -->
+    <main class="download-card" aria-labelledby="downloadHeading">
+        <div class="top-badges">
+            <span class="badge-emerald">Version 2.4.0 • Official Release</span>
+            <span class="badge-gold">Makkah Edition</span>
+        </div>
+
+        <h1 id="downloadHeading" class="hero-title">
+            Download <span>BCH App</span>
+        </h1>
+
+        <p class="hero-copy">
+            Install the BCH app to get income from home with quick mobile updates and instant alerts.
+        </p>
+
+        <div class="specs-stack">
+            <div class="spec-box">
+                <span class="spec-label">APP VERSION</span>
+                <span class="spec-value">v2.4.0</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-label">FILE SIZE</span>
+                <span class="spec-value">14.8 MB</span>
+            </div>
+            <div class="spec-box">
+                <span class="spec-label">PLATFORM</span>
+                <span class="spec-value">Android 8.0+</span>
+            </div>
+        </div>
+
+        <button type="button" id="downloadApkBtn" class="download-btn">
+            ↓ Download BCH App (14.8 MB)
+        </button>
+
+        <div id="downloadStatusBar" class="download-status" role="status"></div>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Direct GitHub release APK download URL
+            const APK_DOWNLOAD_URL = "https://github.com/cadetaliebees-dot/Meccaprojectapp/releases/download/v1.0.0/bchtrading-v1.0.0-1.apk";
+
+            if (window.__BCH_APK_LANDING_INIT__) return;
+            window.__BCH_APK_LANDING_INIT__ = true;
+
+            /**
+// ... existing code ... -->
+            /**
+             * Handles clicking the primary download button using APK_DOWNLOAD_URL.
+             */
+            function handleDownloadClick() {
+                try {
+                    const trimmedUrl = typeof APK_DOWNLOAD_URL === 'string' ? APK_DOWNLOAD_URL.trim() : '';
+                    const isConfigured =
+                        trimmedUrl.length > 0 &&
+                        trimmedUrl !== '#' &&
+                        !/^https?:\/\/example\.com\//i.test(trimmedUrl);
+
+                    if (!isConfigured) {
+                        setStatusMessage(
+                            'APK download link is not added yet. Set APK_DOWNLOAD_URL in the script to your direct APK URL to enable downloads.',
+                            'pending-link'
+                        );
+                        return;
+                    }
+
+                    setStatusMessage(`Starting download from ${trimmedUrl}...`, 'ready');
+
+                    const anchor = document.createElement('a');
+                    anchor.href = trimmedUrl;
+                    anchor.download = 'bchtrading-v1.0.0-1.apk';
+                    anchor.rel = 'noopener noreferrer';
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    document.body.removeChild(anchor);
+                } catch (_err) {
+                    setStatusMessage(
+                        'Unable to trigger download automatically. Please check APK_DOWNLOAD_URL and try again.',
+                        'pending-link'
+                    );
+                }
+            }
+
+            function init() {
+// ... existing code ... -->
